@@ -1,166 +1,304 @@
+<div align="center">
+
 # OS Scheduler Lab
 
-An interactive simulator for **Earliest Deadline First (EDF)**, **Rate Monotonic Scheduling (RMS)** with
-its schedulability test, and a **Multilevel Feedback Queue (MLFQ)** with **aging**. Built for the
-Operating Systems semester project, *Project Idea #14: Real-time and MLFQ scheduler simulator*.
+### An Interactive Real-Time and Multilevel Feedback Queue Scheduling Simulator
 
-Python 3.10+ · Streamlit (GUI) · Plotly (charts) · pandas (tables) · standard library for the engine.
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![Streamlit](https://img.shields.io/badge/Streamlit-Interactive%20UI-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://streamlit.io/)
+[![Plotly](https://img.shields.io/badge/Plotly-Visualizations-3F4F75?style=for-the-badge&logo=plotly&logoColor=white)](https://plotly.com/python/)
+
+**Explore CPU scheduling, visualize execution timelines, compare algorithms, and understand scheduling decisions — one simulation at a time.**
+
+[Getting Started](#-getting-started) · [Features](#-features) · [Architecture](#-project-architecture) · [Testing](#-testing)
+
+</div>
 
 ---
 
-## 1. Quick start
+## Overview
+
+**OS Scheduler Lab** is an interactive CPU scheduling simulator developed as an Operating Systems semester project. It brings together two areas of CPU scheduling in one application:
+
+- **Real-time scheduling:** Earliest Deadline First (EDF) and Rate Monotonic Scheduling (RMS), including RMS schedulability analysis.
+- **Multilevel Feedback Queue scheduling:** Configurable MLFQ queues, time quanta, process demotion, and aging-based promotion.
+
+The application lets users define workloads, run or step through simulations, inspect scheduling decisions, visualize CPU activity, and compare algorithm behaviour through metrics and charts.
+
+The scheduling engine is separated from the Streamlit interface, making the core simulation logic independently testable.
+
+## Features
+
+### Scheduling algorithms
+
+| Algorithm | What it demonstrates |
+|---|---|
+| **Earliest Deadline First (EDF)** | Dynamic priority scheduling based on the earliest absolute deadline, with preemption when an earlier-deadline job becomes ready. |
+| **Rate Monotonic Scheduling (RMS)** | Fixed-priority scheduling in which tasks with shorter periods receive higher priority. |
+| **Multilevel Feedback Queue (MLFQ)** | Multiple priority queues, configurable time quanta, FIFO round-robin service within each queue, and process demotion. |
+| **MLFQ with Aging** | Promotes waiting processes to higher-priority queues after a configurable waiting threshold to help prevent starvation. |
+
+### Analysis and visualization
+
+- **RMS schedulability analysis** using processor utilization and the Liu–Layland utilization bound.
+- **CPU Gantt charts** showing execution intervals, idle time, releases, and deadlines.
+- **Scheduling metrics**, including waiting time, turnaround time, response time, longest uninterrupted wait, CPU utilization, context switches, completed jobs, deadline misses, promotions, and demotions where applicable.
+- **Comparison Laboratory** for EDF vs. RMS and MLFQ with vs. without aging.
+- **Step-by-step simulation** with queue-state and ready-queue information.
+- **Scheduling explanations** that describe why a job was selected and when scheduling events occur.
+- **CSV exports** for job tables, event logs, and metrics.
+
+### Interactive controls
+
+- Run a complete simulation.
+- Advance one tick at a time.
+- Jump to the next scheduling event.
+- Play, pause, and adjust simulation speed.
+- Start, reset, and load built-in sample workloads.
+- Add, edit, and delete tasks or processes, with input validation.
+
+## Getting Started
+
+### Prerequisites
+
+- Python **3.10 or newer**
+- pip
+- A modern web browser
+
+### 1. Clone the repository
 
 ```bash
-# from the project folder, in a terminal inside VS Code
-python -m venv .venv
-# Windows:    .venv\Scripts\activate
-# macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
+git clone https://github.com/jaweriawaheed19/rt-mlfq-scheduler-simulator.git
+cd rt-mlfq-scheduler-simulator
+```
+
+Alternatively, download the repository ZIP from GitHub and extract it.
+
+### 2. Create a virtual environment
+
+**Windows — PowerShell**
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+If PowerShell blocks activation, you can use Command Prompt instead:
+
+```cmd
+.venv\Scripts\activate.bat
+```
+
+**macOS / Linux**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### 3. Install dependencies
+
+```bash
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+### 4. Launch the application
+
+```bash
 streamlit run app.py
 ```
 
-The app opens at http://localhost:8501.
+Streamlit will provide a local URL, normally:
 
-To run the tests:
+```text
+http://localhost:8501
+```
+
+Open that address in your browser to use the simulator.
+
+## Using the Simulator
+
+1. Open the application and choose a scheduling section from the navigation.
+2. Select a built-in sample or enter your own workload.
+3. Configure the algorithm-specific parameters.
+4. Run the simulation or use the step controls to inspect execution.
+5. Review the Gantt chart, scheduling events, queue states, and performance metrics.
+6. Use the Comparison Lab to compare supported scheduling configurations.
+7. Export available simulation results as CSV files when needed.
+
+## Understanding the Algorithms
+
+### Earliest Deadline First (EDF)
+
+EDF is a dynamic-priority scheduling algorithm. At each scheduling decision, the ready job with the earliest absolute deadline is selected.
+
+- Priorities can change as new jobs arrive.
+- A newly released job with an earlier deadline can preempt the running job.
+- Jobs with equal deadlines follow deterministic tie-breaking rules.
+
+### Rate Monotonic Scheduling (RMS)
+
+RMS is a fixed-priority scheduling algorithm for periodic tasks.
+
+- A shorter task period means a higher scheduling priority.
+- Priorities are assigned before simulation.
+- The simulator supports periodic releases and preemptive execution.
+
+**Schedulability analysis**
+
+The application calculates processor utilization:
+
+\[
+U = \sum_{i=1}^{n}\frac{C_i}{T_i}
+\]
+
+It also evaluates the Liu–Layland utilization bound:
+
+\[
+U_{\text{bound}} = n(2^{1/n}-1)
+\]
+
+The analysis reports whether the task set is guaranteed schedulable under the checked assumptions, inconclusive, overloaded, or not applicable.
+
+### Multilevel Feedback Queue (MLFQ)
+
+MLFQ uses multiple priority queues to schedule processes according to their CPU usage.
+
+- New processes enter the highest-priority queue.
+- The CPU selects a process from the highest-priority non-empty queue.
+- Processes within a queue are served in FIFO round-robin order.
+- A process that consumes its queue's full quantum is demoted when a lower queue exists.
+- Processes in the lowest queue rejoin its tail with a fresh quantum.
+
+**Aging**
+
+Aging helps prevent starvation. When a waiting process reaches the configured aging threshold, it can be promoted by a specified number of queue levels. Promotions and demotions are recorded in the simulation events.
+
+## Project Architecture
+
+The project separates scheduling logic, interface components, and application screens.
+
+```text
+rt-mlfq-scheduler-simulator/
+│
+├── app.py
+├── requirements.txt
+├── .gitignore
+│
+├── .streamlit/
+│   └── config.toml
+│
+├── scheduler_lab/
+│   ├── __init__.py
+│   ├── models.py
+│   ├── validation.py
+│   ├── workloads.py
+│   ├── simulator.py
+│   ├── runner.py
+│   ├── metrics.py
+│   ├── schedulability.py
+│   ├── comparison.py
+│   ├── samples.py
+│   ├── export.py
+│   │
+│   └── policies/
+│       ├── __init__.py
+│       ├── base.py
+│       ├── edf.py
+│       ├── rms.py
+│       └── mlfq.py
+│
+├── ui/
+│   ├── __init__.py
+│   ├── forms.py
+│   ├── charts.py
+│   ├── components.py
+│   ├── state.py
+│   └── theme.py
+│
+├── views/
+│   ├── __init__.py
+│   ├── home.py
+│   ├── realtime.py
+│   ├── mlfq.py
+│   ├── compare.py
+│   ├── details.py
+│   └── guide.py
+│
+└── tests/
+    ├── __init__.py
+    ├── test_algorithms.py
+    ├── test_forms.py
+    └── test_support.py
+```
+
+| Component | Responsibility |
+|---|---|
+| `scheduler_lab/` | Core scheduling models, simulation engine, policies, validation, metrics, and analysis. |
+| `scheduler_lab/policies/` | Independent implementations of EDF, RMS, and MLFQ scheduling policies. |
+| `ui/` | Reusable Streamlit interface components, forms, charts, styling, and session-state helpers. |
+| `views/` | Individual application screens. |
+| `tests/` | Automated tests for algorithms, validation, metrics, simulation behaviour, and supporting functionality. |
+| `app.py` | Application entry point and navigation. |
+
+## Testing
+
+The project uses Python's built-in `unittest` framework.
+
+Run the complete test suite from the project root:
 
 ```bash
 python -m unittest discover -s tests -p "test_*.py" -v
-# or, with pytest installed:  pytest -q
 ```
 
-### Using VS Code
-Open the folder (`File > Open Folder`), select the interpreter from `.venv` (`Ctrl+Shift+P`, then
-*Python: Select Interpreter*), and run `streamlit run app.py` in the integrated terminal.
+The tests cover:
 
----
+- EDF scheduling, preemption, idle time, and deadline misses.
+- RMS priority assignment, execution timelines, and deadline behaviour.
+- MLFQ queue selection, demotion, round-robin behaviour, and aging.
+- Workload validation and input parsing.
+- RMS schedulability analysis.
+- Scheduling metrics and event ordering.
+- Step-by-step simulation consistency.
+- Comparison logic and CSV exports.
 
-## 2. What the simulator does
+## Simulation Model and Assumptions
 
-| Area | Features |
+The simulator is educational: it models scheduling behaviour rather than controlling an actual operating system.
+
+- **Single CPU:** All simulations use one simulated processor.
+- **Integer time:** Simulation time advances in discrete integer ticks.
+- **CPU-bound workloads:** I/O blocking and resource contention are not modelled.
+- **Zero context-switch overhead:** Context switches are counted, but their execution cost is assumed to be zero.
+- **Preemptive scheduling:** Supported policies can interrupt a running job when their scheduling rules require it.
+- **Finite horizon:** Real-time simulation horizons are capped at 5,000 ticks. The application reports when a horizon is capped.
+- **RMS analysis assumptions:** The Liu–Layland test checks the assumptions required for its guarantee, including periodic tasks and deadlines equal to periods.
+
+## Limitations
+
+- The simulator does not schedule real operating-system processes.
+- Multicore scheduling is not supported.
+- I/O blocking, shared-resource contention, and priority inversion are outside the current simulation model.
+- Context-switch execution overhead is not included.
+- RMS schedulability analysis is a utilization-bound test, not a general proof for every possible task model.
+
+## Technology Stack
+
+| Technology | Purpose |
 |---|---|
-| **EDF** | Dynamic priority by absolute deadline; preemption on an earlier deadline; deterministic tie-breaking; deadline-miss detection. |
-| **RMS** | Fixed priority by period (shorter period, higher priority); periodic releases; preemptive execution. |
-| **RMS schedulability** | Utilization U = Σ C/T; Liu–Layland bound n(2^(1/n) − 1); verdicts *guaranteed*, *inconclusive*, *overloaded* or *not applicable*; explicit assumption checks. |
-| **MLFQ** | Configurable queues and quanta; placement in the top queue; FIFO round robin per queue; allotment accounting; demotion after a full quantum; bottom queue round robin. |
-| **Aging** | Wait-threshold promotion by a configurable number of levels; promotion events logged and charted. |
-| **Timeline** | Gantt chart with idle intervals, release markers and deadline markers. |
-| **Metrics** | Waiting, turnaround, response, longest uninterrupted wait, CPU utilization, context switches, completed jobs, deadline misses, promotions and demotions. |
-| **Controls** | Full run; step (one tick); next event; play, pause and speed; start and reset. |
-| **Editors** | Create, edit and delete tasks or processes; reset; load sample scenarios; full validation with clear messages. |
-| **Extra 1** | Comparison Laboratory: EDF vs RMS, and MLFQ with vs without aging, with N/A-aware tables and charts. |
-| **Extra 2** | Step-by-step interactive simulation with queue state and ready-queue view. |
-| **Extra 3** | Scheduling decision explanations for every dispatch, preemption, demotion and promotion. |
-| **Own feature** | CSV export of job tables, event logs and metrics. *Replace or extend this with your group's own feature.* |
+| Python | Scheduling engine and application logic |
+| Streamlit | Interactive web interface |
+| Plotly | Scheduling charts and visualizations |
+| pandas | Tabular data handling and CSV-related operations |
+| unittest | Automated testing |
 
 ---
 
-## 3. Project structure
+<div align="center">
 
-```
-os_scheduler_lab/
-├── app.py                      Streamlit entry point and navigation
-├── requirements.txt            Runtime dependencies
-├── requirements-dev.txt        Adds pytest for testing
-├── .streamlit/config.toml      Theme settings
-├── scheduler_lab/              Core engine (no Streamlit imports)
-│   ├── models.py               Data types: Task, Process, Job, Interval, Event, Metrics, results
-│   ├── validation.py           Input rules and error messages
-│   ├── workloads.py            Expands tasks into periodic jobs; default horizons; RMS priorities
-│   ├── simulator.py            Tick-based engine: clock, admission, dispatch, preemption, events
-│   ├── policies/
-│   │   ├── base.py             Abstract Policy interface
-│   │   ├── edf.py              Earliest Deadline First
-│   │   ├── rms.py              Rate Monotonic priorities
-│   │   └── mlfq.py             Multilevel feedback queue with aging
-│   ├── metrics.py              Metric definitions and calculations
-│   ├── schedulability.py       RMS utilization test and assumption checks
-│   ├── runner.py               Public API: create and run simulations
-│   ├── comparison.py           Comparison Laboratory logic
-│   ├── samples.py              Built-in sample scenarios
-│   └── export.py               CSV export
-├── ui/                         Streamlit building blocks
-│   ├── forms.py                Editor table to workload conversion (pure Python)
-│   ├── charts.py               Plotly Gantt and comparison figures
-│   ├── components.py           Metric cards, tables, schedulability panel, step-by-step controls
-│   ├── state.py                Session-state keys and helpers
-│   └── theme.py                Palette, CSS and status labels
-├── views/                      One module per screen
-│   ├── home.py                 Dashboard
-│   ├── realtime.py             Real-Time Scheduling (EDF and RMS)
-│   ├── mlfq.py                 MLFQ Simulator
-│   ├── compare.py              Comparison Laboratory
-│   ├── details.py              Simulation Details and exports
-│   └── guide.py                Help and Algorithm Guide
-├── tests/                      Unit, scenario and regression tests
-└── docs/
-    ├── VIVA_NOTES.md           Explanations for the demonstration and viva
-    └── TEST_RESULTS.txt        Captured output of the test suite
-```
+**Built as an Operating Systems semester project**
 
-The layering is deliberate. `scheduler_lab/` contains all scheduling logic and has no dependency on
-Streamlit, so every algorithm can be tested directly. The `ui/` and `views/` packages only display
-what the engine returns.
+[GitHub Repository](https://github.com/jaweriawaheed19/rt-mlfq-scheduler-simulator)
 
----
-
-## 4. Simulation model and assumptions
-
-- **One simulated CPU.** Time advances in integer *ticks*. A job that finishes its last tick during
-  tick *t* completes at *t + 1*.
-- **CPU-bound jobs.** No I/O blocking.
-- **Free preemption.** Context-switch overhead is zero.
-- **Deterministic ties.** Earlier deadline first, then earlier release, then earlier admission. EDF
-  and RMS never preempt on an equal deadline or priority.
-- **Horizon.** Real-time runs cover the whole horizon (default: one hyperperiod plus the latest
-  release, capped at 5000 ticks). MLFQ runs stop when the last process finishes.
-- **RMS analysis** assumes periodic tasks, deadline equal to period, independent tasks, fixed
-  priorities and free preemption. When an assumption fails, the bound is reported as *not applicable*.
-
-Full metric definitions are in the in-app **Help and Guide** screen and in `scheduler_lab/metrics.py`.
-
----
-
-## 5. Worked examples
-
-Every sample in the app is designed to show one idea. The table gives the result you should see.
-
-| Sample | What it shows | Expected result |
-|---|---|---|
-| Schedulable periodic set | U = 0.65 is below the RMS bound (0.7798) | RMS and EDF both meet every deadline; verdict *guaranteed* |
-| Deadline pressure | U = 0.97 is above the bound | EDF meets all deadlines; RMS misses one (T2#1 finishes at t=8, deadline t=7) |
-| Overloaded set | U = 1.35 | Misses under both algorithms; verdict *overloaded* |
-| Aperiodic jobs | Earlier-deadline preemption | EDF preempts A at t=1; RMS is not applicable |
-| MLFQ queue demotion | Full quantum used at the top queue | P1 is demoted; P2 runs first in queue 0 |
-| MLFQ starvation | Steady short arrivals | Without aging, L waits 6 ticks uninterrupted; with aging (threshold 3), at most 3 |
-
-A hand-worked version of the EDF/RMS and MLFQ timelines is in `tests/test_algorithms.py`.
-
----
-
-## 6. Testing
-
-- `tests/test_algorithms.py`: EDF, RMS and MLFQ timelines checked against hand calculations.
-- `tests/test_support.py`: schedulability bounds and verdicts, validation rules, workload expansion,
-  metrics by hand, step-by-step equivalence, comparison logic and CSV export.
-- `tests/test_forms.py`: editor parsing, including the float values Streamlit returns.
-
-The latest captured output is in `docs/TEST_RESULTS.txt`.
-
----
-
-## 7. Limitations
-
-- Single CPU only. No multicore, no kernel integration, no real processes.
-- No resource sharing or I/O, so priority inversion is not modelled.
-- Context-switch cost is zero, which flatters algorithms with many switches.
-- The horizon is capped at 5000 ticks. Long hyperperiods are truncated and the app says so.
-
----
-
-## 8. Team and attribution
-
-Replace the placeholders below before submission.
-
-- Group members: `_____________________`
-- Own feature (course requirement): `_____________________`
-- Instructor: `_____________________`
+</div>
