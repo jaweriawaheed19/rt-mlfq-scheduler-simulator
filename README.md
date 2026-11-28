@@ -10,8 +10,6 @@
 
 **Explore CPU scheduling, visualize execution timelines, compare algorithms, and understand scheduling decisions — one simulation at a time.**
 
-[Getting Started](#-getting-started) · [Features](#-features) · [Architecture](#-project-architecture) · [Testing](#-testing)
-
 </div>
 
 ---
@@ -149,17 +147,18 @@ RMS is a fixed-priority scheduling algorithm for periodic tasks.
 
 The application calculates processor utilization:
 
-\[
+$$
 U = \sum_{i=1}^{n}\frac{C_i}{T_i}
-\]
+$$
 
 It also evaluates the Liu–Layland utilization bound:
 
-\[
+$$
 U_{\text{bound}} = n(2^{1/n}-1)
-\]
+$$
 
 The analysis reports whether the task set is guaranteed schedulable under the checked assumptions, inconclusive, overloaded, or not applicable.
+
 
 ### Multilevel Feedback Queue (MLFQ)
 
