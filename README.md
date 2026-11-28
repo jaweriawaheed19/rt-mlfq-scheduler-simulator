@@ -12,8 +12,6 @@
 
 </div>
 
----
-
 ## Overview
 
 **OS Scheduler Lab** is an interactive CPU scheduling simulator developed as an Operating Systems semester project. It brings together two areas of CPU scheduling in one application:
@@ -291,8 +289,6 @@ The simulator is educational: it models scheduling behaviour rather than control
 | Plotly | Scheduling charts and visualizations |
 | pandas | Tabular data handling and CSV-related operations |
 | unittest | Automated testing |
-
----
 
 <div align="center">
 
