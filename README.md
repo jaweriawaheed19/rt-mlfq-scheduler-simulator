@@ -228,6 +228,7 @@ rt-mlfq-scheduler-simulator/
     ├── test_algorithms.py
     ├── test_forms.py
     └── test_support.py
+    └── test_properties.py
 ```
 
 | Component | Responsibility |
