@@ -1,4 +1,4 @@
-﻿"""OS Scheduler Lab: Streamlit entry point.
+﻿"""RT-MLFQ Scheduler Lab: Streamlit entry point.
 
 Run from the project folder with:
 
@@ -7,7 +7,7 @@ Run from the project folder with:
 
 import streamlit as st
 
-st.set_page_config(page_title="OS Scheduler Lab", page_icon=":material/memory:", layout="wide")
+st.set_page_config(page_title="RT-MLFQ Scheduler Lab", page_icon=":material/memory:", layout="wide")
 
 from ui.state import init_state  # noqa: E402
 from ui.theme import inject_css  # noqa: E402
@@ -28,7 +28,7 @@ pages = [
 navigation = st.navigation(pages)
 
 with st.sidebar:
-    st.caption("OS Scheduler Lab v1.0")
+    st.caption("RT-MLFQ Scheduler Lab v1.0")
     st.caption("Python · Streamlit · Plotly")
 
 navigation.run()

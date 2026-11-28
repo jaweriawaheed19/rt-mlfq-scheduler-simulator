@@ -1,4 +1,4 @@
-"""Core data structures for the OS Scheduler Lab.
+"""Core data structures for the RT-MLFQ Scheduler Lab.
 
 The model separates three concepts:
 

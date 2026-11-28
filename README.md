@@ -1,6 +1,6 @@
 <div align="center">
 
-# OS Scheduler Lab
+# RT-MLFQ Scheduler Lab
 
 ### An Interactive Real-Time and Multilevel Feedback Queue Scheduling Simulator
 
@@ -14,7 +14,7 @@
 
 ## Overview
 
-**OS Scheduler Lab** is an interactive CPU scheduling simulator developed as an Operating Systems semester project. It brings together two areas of CPU scheduling in one application:
+**RT-MLFQ Scheduler Lab** is an interactive CPU scheduling simulator developed as an Operating Systems semester project. It brings together two areas of CPU scheduling in one application:
 
 - **Real-time scheduling:** Earliest Deadline First (EDF) and Rate Monotonic Scheduling (RMS), including RMS schedulability analysis.
 - **Multilevel Feedback Queue scheduling:** Configurable MLFQ queues, time quanta, process demotion, and aging-based promotion.

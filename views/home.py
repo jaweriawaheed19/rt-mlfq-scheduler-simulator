@@ -29,7 +29,7 @@ _COVERAGE = [
 
 def render() -> None:
     page_header(
-        "OS Scheduler Lab",
+        "RT-MLFQ Scheduler Lab",
         "An interactive simulator for real-time scheduling (EDF and Rate Monotonic) and for multilevel "
         "feedback queues with aging. Enter a workload, run it, and see each scheduling decision.",
         kicker="Operating Systems · Semester Project",
