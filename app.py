@@ -1,4 +1,4 @@
-"""OS Scheduler Lab: Streamlit entry point.
+﻿"""OS Scheduler Lab: Streamlit entry point.
 
 Run from the project folder with:
 
@@ -17,12 +17,12 @@ init_state()
 inject_css()
 
 pages = [
-    st.Page(home.render, title="Home", icon=":material/home:", default=True),
-    st.Page(realtime.render, title="Real-Time Scheduling", icon=":material/timer:"),
-    st.Page(mlfq.render, title="MLFQ Simulator", icon=":material/stacked_bar_chart:"),
-    st.Page(compare.render, title="Comparison Lab", icon=":material/compare_arrows:"),
-    st.Page(details.render, title="Simulation Details", icon=":material/list_alt:"),
-    st.Page(guide.render, title="Help and Guide", icon=":material/menu_book:"),
+    st.Page(home.render, title="Home", icon=":material/home:", url_path="home", default=True),
+    st.Page(realtime.render, title="Real-Time Scheduling", icon=":material/timer:", url_path="realtime"),
+    st.Page(mlfq.render, title="MLFQ Simulator", icon=":material/stacked_bar_chart:", url_path="mlfq"),
+    st.Page(compare.render, title="Comparison Lab", icon=":material/compare_arrows:", url_path="comparison"),
+    st.Page(details.render, title="Simulation Details", icon=":material/list_alt:", url_path="details"),
+    st.Page(guide.render, title="Help and Guide", icon=":material/menu_book:", url_path="guide"),
 ]
 
 navigation = st.navigation(pages)
