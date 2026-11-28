@@ -8,7 +8,7 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
 from scheduler_lab.comparison import ComparisonReport
-from scheduler_lab.models import SimulationResult
+from scheduler_lab.models import EventKind, SimulationResult
 
 from .theme import DEADLINE_COLOR, IDLE_COLOR, TASK_COLORS
 
@@ -27,6 +27,30 @@ def _row_order(result: SimulationResult) -> list[str]:
     if any(interval.job_id is None for interval in result.intervals):
         rows.append(IDLE_LABEL)
     return rows
+
+
+def _add_queue_moves(fig: go.Figure, result: SimulationResult) -> None:
+    """Mark MLFQ demotions and aging promotions on the row of the affected process."""
+    task_of = {job.job_id: job.task_name for job in result.jobs}
+    moves = [
+        (EventKind.DEMOTE, "Demotion (to a lower queue)", "triangle-down", "#E76F51"),
+        (EventKind.PROMOTE, "Aging promotion (to a higher queue)", "diamond", "#2A9D8F"),
+    ]
+    for kind, label, symbol, color in moves:
+        events = [e for e in result.events if e.kind == kind and e.job_id in task_of]
+        if not events:
+            continue
+        fig.add_trace(
+            go.Scatter(
+                mode="markers",
+                x=[e.time for e in events],
+                y=[task_of[e.job_id] for e in events],
+                name=label,
+                marker=dict(symbol=symbol, size=11, color=color, line=dict(color="#ffffff", width=1)),
+                text=[e.message for e in events],
+                hovertemplate="%{text}<extra></extra>",
+            )
+        )
 
 
 def gantt_figure(result: SimulationResult, *, show_markers: bool = True) -> go.Figure:
@@ -79,6 +103,7 @@ def gantt_figure(result: SimulationResult, *, show_markers: bool = True) -> go.F
                 hovertemplate="%{text}<extra></extra>",
             )
         )
+        _add_queue_moves(fig, result)
         deadlines = [
             (j.task_name, j.absolute_deadline, j.job_id, j.deadline_status)
             for j in result.jobs

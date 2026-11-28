@@ -18,28 +18,24 @@ from .models import MLFQConfig, Metrics, Process, SimulationResult, Task
 from .runner import run_edf, run_mlfq, run_rms
 from .validation import ValidationError
 
-NA = None  # marker for "not applicable / not available"
-
-
 @dataclass(frozen=True)
 class MetricSpec:
     key: str           # attribute name on Metrics
     label: str
     applies_to: str    # "all", "realtime" or "process"
-    higher_is_better: Optional[bool]  # None = neither (used only for display)
 
 
 METRIC_SPECS: tuple[MetricSpec, ...] = (
-    MetricSpec("completed_jobs", "Completed jobs", "all", True),
-    MetricSpec("avg_response", "Average response time", "all", False),
-    MetricSpec("avg_waiting", "Average waiting time", "all", False),
-    MetricSpec("avg_turnaround", "Average turnaround time", "all", False),
-    MetricSpec("longest_wait", "Longest uninterrupted wait", "all", False),
-    MetricSpec("cpu_utilization", "CPU utilization (%)", "all", True),
-    MetricSpec("context_switches", "Context switches", "all", False),
-    MetricSpec("deadline_misses", "Deadline misses", "realtime", False),
-    MetricSpec("promotions", "Aging promotions", "process", None),
-    MetricSpec("demotions", "Queue demotions", "process", None),
+    MetricSpec("completed_jobs", "Completed jobs", "all"),
+    MetricSpec("avg_response", "Average response time", "all"),
+    MetricSpec("avg_waiting", "Average waiting time", "all"),
+    MetricSpec("avg_turnaround", "Average turnaround time", "all"),
+    MetricSpec("longest_wait", "Longest uninterrupted wait", "all"),
+    MetricSpec("cpu_utilization", "CPU utilization (%)", "all"),
+    MetricSpec("context_switches", "Context switches", "all"),
+    MetricSpec("deadline_misses", "Deadline misses", "realtime"),
+    MetricSpec("promotions", "Aging promotions", "process"),
+    MetricSpec("demotions", "Queue demotions", "process"),
 )
 
 

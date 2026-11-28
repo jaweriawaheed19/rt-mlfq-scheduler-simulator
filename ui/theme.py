@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import streamlit as st
 
-PRIMARY = "#1F3A5F"
-ACCENT = "#2A9D8F"
 DEADLINE_COLOR = "#D62828"
 IDLE_COLOR = "#C5CCD6"
 

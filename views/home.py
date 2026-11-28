@@ -5,6 +5,7 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 
+from ui.components import fmt
 from ui.state import run_history
 from ui.theme import page_header
 
@@ -62,6 +63,17 @@ def render() -> None:
     if not history:
         st.caption("No runs yet in this session.")
     else:
+        label, latest = history[-1]
+        lm = latest.metrics
+        st.markdown(f"Latest run: **{label}** ({latest.algorithm}, window t = 0 to {latest.end_time})")
+        cards = st.columns(4)
+        cards[0].metric("Average waiting time", fmt(lm.avg_waiting))
+        cards[1].metric("CPU utilization", f"{lm.cpu_utilization:.1f}%")
+        cards[2].metric("Context switches", str(lm.context_switches))
+        if lm.deadline_misses is not None:
+            cards[3].metric("Deadline misses", str(lm.deadline_misses))
+        else:
+            cards[3].metric("Aging promotions", fmt(lm.promotions))
         rows = []
         for label, result in reversed(history[-6:]):
             m = result.metrics

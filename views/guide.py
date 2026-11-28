@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import streamlit as st
 
+from scheduler_lab.samples import MLFQ_SAMPLES, REALTIME_SAMPLES
 from ui.theme import page_header
 
 _EDF = """
@@ -67,6 +68,8 @@ _ASSUMPTIONS = """
   the last process finishes.
 - Ties are broken deterministically: earlier deadline, then earlier release, then earlier admission.
   EDF and RMS never preempt a running job on an equal priority or deadline.
+- Jobs released at the same tick are admitted in a fixed order: RMS by period (shorter first), then
+  declaration order. Under MLFQ, simultaneous arrivals join queue 0 in declaration order.
 - For the RMS bound, deadlines are assumed to equal periods and tasks to be independent.
 """
 
@@ -89,13 +92,25 @@ _LIMITS = """
 """
 
 
+def _scenarios() -> str:
+    """Build the example-scenario list from the same data the simulator pages load."""
+    lines = ["**Real-time scenarios** (Real-Time Scheduling page)", ""]
+    for sample in REALTIME_SAMPLES:
+        lines.append(f"- **{sample.title}.** {sample.demonstrates}")
+    lines += ["", "**MLFQ scenarios** (MLFQ Simulator page)", ""]
+    for sample in MLFQ_SAMPLES:
+        lines.append(f"- **{sample.title}.** {sample.demonstrates}")
+    lines += ["", "Each scenario can be loaded into its editor with one click, then edited freely."]
+    return "\n".join(lines)
+
+
 def render() -> None:
     page_header(
         "Help and Algorithm Guide",
         "Plain-language explanations of each algorithm, its assumptions, the metrics, and how to use the simulator.",
         kicker="Reference",
     )
-    tabs = st.tabs(["EDF", "RMS and analysis", "MLFQ and aging", "Metrics", "Assumptions", "Using the app", "Limits"])
+    tabs = st.tabs(["EDF", "RMS and analysis", "MLFQ and aging", "Metrics", "Assumptions", "Using the app", "Example scenarios", "Limits"])
     with tabs[0]:
         st.markdown(_EDF)
     with tabs[1]:
@@ -109,4 +124,6 @@ def render() -> None:
     with tabs[5]:
         st.markdown(_HOW_TO)
     with tabs[6]:
+        st.markdown(_scenarios())
+    with tabs[7]:
         st.markdown(_LIMITS)

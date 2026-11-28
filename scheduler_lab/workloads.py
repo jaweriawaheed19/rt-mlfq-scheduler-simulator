@@ -114,11 +114,9 @@ def default_realtime_horizon(tasks: list[Task]) -> tuple[int, list[str]]:
 
     Returns ``(horizon, notes)``. The horizon is capped at ``MAX_HORIZON``; the
     note explains when the cap applies so the user knows the run is partial.
+    The task list must be non-empty (callers validate it first).
     """
     notes: list[str] = []
-    if not tasks:
-        return 1, notes
-
     periodic = [t for t in tasks if t.is_periodic]
     if periodic and len(periodic) == len(tasks):
         lcm = hyperperiod(tasks) or 1
@@ -139,9 +137,10 @@ def default_realtime_horizon(tasks: list[Task]) -> tuple[int, list[str]]:
 
 
 def default_process_horizon(processes: list[Process]) -> int:
-    """Long enough that every process can finish even if the CPU never idles after the last arrival."""
-    if not processes:
-        return 1
+    """Long enough that every process can finish even if the CPU never idles after the last arrival.
+
+    The process list must be non-empty (callers validate it first).
+    """
     total_work = sum(p.burst for p in processes)
     last_arrival = max(p.arrival for p in processes)
     return min(last_arrival + total_work + 1, MAX_HORIZON)

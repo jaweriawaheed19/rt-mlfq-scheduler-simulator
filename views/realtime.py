@@ -128,21 +128,24 @@ def render() -> None:
 
     full_tab, step_tab = st.tabs(["Full run", "Step-by-step"])
 
+    run_key = (algorithm, tuple(tasks), horizon)
     with full_tab:
         if st.button(f"Run {algorithm} simulation", type="primary", key="rt_run"):
             try:
                 runner = run_edf if algorithm == "EDF" else run_rms
                 result = runner(tasks, horizon)
-                st.session_state["rt_result"] = result
+                st.session_state["rt_result"] = (run_key, result)
                 remember_run(f"{algorithm} ({len(tasks)} tasks)", result)
             except ValidationError as exc:
                 show_validation_errors(exc.errors)
                 st.session_state.pop("rt_result", None)
         stored = st.session_state.get("rt_result")
-        if stored is not None:
-            render_result(stored, title=f"{stored.algorithm} results", key="rt_full")
-        else:
+        if stored is None:
             st.caption("Run the simulation to see the timeline, metrics and job table.")
+        elif stored[0] != run_key:
+            st.info("The task set, horizon or algorithm has changed since the last run. Press the run button to update the results.")
+        else:
+            render_result(stored[1], title=f"{stored[1].algorithm} results", key="rt_full")
 
     with step_tab:
         st.caption(

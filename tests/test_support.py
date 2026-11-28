@@ -6,7 +6,7 @@ import unittest
 from scheduler_lab.comparison import compare_mlfq, compare_realtime
 from scheduler_lab.export import events_to_csv, jobs_to_csv, metrics_to_csv
 from scheduler_lab.models import EventKind, MLFQConfig, Process, Task
-from scheduler_lab.runner import create_edf_simulator, create_mlfq_simulator, run_edf, run_mlfq
+from scheduler_lab.runner import create_edf_simulator, create_mlfq_simulator, run_edf, run_mlfq, run_rms
 from scheduler_lab.samples import MLFQ_SAMPLES, REALTIME_SAMPLES, mlfq_sample, realtime_sample
 from scheduler_lab.schedulability import (
     VERDICT_GUARANTEED,
@@ -18,6 +18,7 @@ from scheduler_lab.schedulability import (
 )
 from scheduler_lab.validation import (
     ValidationError,
+    ensure_valid,
     validate_horizon,
     validate_mlfq,
     validate_processes,
@@ -282,6 +283,158 @@ class ExportTests(unittest.TestCase):
         self.assertEqual(realtime_sample("rt_schedulable").key, "rt_schedulable")
         with self.assertRaises(KeyError):
             realtime_sample("missing")
+
+
+class ValidationBranchTests(unittest.TestCase):
+    """Every rejection message the user can trigger from the editors or the API."""
+
+    def assertMentions(self, errors, fragment):
+        self.assertTrue(any(fragment in e for e in errors), f"{fragment!r} not in {errors}")
+
+    def test_too_many_tasks(self):
+        tasks = [Task(f"T{i}", execution=1, period=10) for i in range(21)]
+        self.assertMentions(validate_tasks(tasks), "at most 20 tasks")
+
+    def test_empty_task_name(self):
+        self.assertMentions(validate_tasks([Task("", execution=1, period=5)]), "non-empty name")
+
+    def test_execution_above_time_limit(self):
+        errors = validate_tasks([Task("T1", execution=100_001, period=200_000)])
+        self.assertMentions(errors, "must not exceed 100000")
+
+    def test_non_integer_parameter(self):
+        self.assertMentions(validate_tasks([Task("T1", execution=1.5, period=5)]), "must be a whole number")
+
+    def test_zero_instances(self):
+        self.assertMentions(validate_tasks([Task("T1", execution=1, period=5, instances=0)]), "instances must be at least 1")
+
+    def test_horizon_must_be_integer_and_bounded(self):
+        self.assertMentions(validate_horizon(2.5), "whole number")
+        self.assertMentions(validate_horizon(0), "at least 1")
+        self.assertMentions(validate_horizon(10_000), "must not exceed")
+
+    def test_too_many_processes(self):
+        processes = [Process(f"P{i}", arrival=0, burst=1) for i in range(31)]
+        self.assertMentions(validate_processes(processes), "At most 30 processes")
+
+    def test_process_name_rules(self):
+        self.assertMentions(validate_processes([Process("", arrival=0, burst=1)]), "non-empty name")
+        duplicates = [Process("P1", 0, 1), Process("P1", 2, 1)]
+        self.assertMentions(validate_processes(duplicates), "used more than once")
+
+    def test_empty_process_list(self):
+        self.assertMentions(validate_processes([]), "Add at least one process")
+
+    def test_mlfq_queue_and_promotion_limits(self):
+        too_many = MLFQConfig(quanta=(1, 1, 1, 1, 1, 1, 1))
+        self.assertMentions(validate_mlfq(too_many), "between 1 and 6")
+        bad_levels = MLFQConfig(quanta=(2, 4), aging_threshold=3, promotion_levels=0)
+        self.assertMentions(validate_mlfq(bad_levels), "at least one level")
+        bad_threshold = MLFQConfig(quanta=(2, 4), aging_threshold=5000)
+        self.assertMentions(validate_mlfq(bad_threshold), "Aging threshold must be between")
+
+    def test_ensure_valid_raises_with_all_messages(self):
+        with self.assertRaises(ValidationError) as ctx:
+            ensure_valid(["first problem", "second problem"])
+        self.assertEqual(ctx.exception.errors, ["first problem", "second problem"])
+        ensure_valid([])  # no error for an empty list
+
+
+class EngineAccessorTests(unittest.TestCase):
+    def test_ready_and_upcoming_jobs_follow_the_clock(self):
+        tasks = [Task("A", execution=3, deadline=10), Task("B", execution=1, deadline=4, release=2)]
+        sim = create_edf_simulator(tasks, horizon=10)
+        self.assertEqual([j.job_id for j in sim.upcoming_jobs], ["A#1", "B#1"])
+        sim.step()  # t=0: A runs
+        sim.step()  # t=1: A runs
+        self.assertEqual([j.job_id for j in sim.ready_jobs], ["A#1"])
+        self.assertEqual([j.job_id for j in sim.upcoming_jobs], ["B#1"])
+
+    def test_events_property_returns_a_copy(self):
+        sim = create_edf_simulator([Task("A", execution=1, deadline=3)], horizon=3)
+        sim.run_to_end()
+        snapshot = sim.events
+        snapshot.clear()
+        self.assertGreater(len(sim.events), 0)
+
+    def test_stepping_after_the_end_is_a_no_op(self):
+        sim = create_edf_simulator([Task("A", execution=1, deadline=3)], horizon=3)
+        sim.run_to_end()
+        before = len(sim.events)
+        self.assertEqual(sim.step(), [])
+        self.assertEqual(sim.time, 3)
+        self.assertEqual(len(sim.events), before)
+
+
+class DefaultHorizonTests(unittest.TestCase):
+    def test_edf_without_horizon_covers_one_hyperperiod(self):
+        tasks = [Task("T1", execution=1, period=4), Task("T2", execution=1, period=6)]
+        result = run_edf(tasks)
+        self.assertEqual(result.horizon, 12)
+        self.assertEqual(result.end_time, 12)
+
+    def test_rms_without_horizon_adds_latest_release(self):
+        tasks = [Task("T1", execution=1, period=4, release=3)]
+        self.assertEqual(run_rms(tasks).horizon, 7)
+
+    def test_aperiodic_only_set_uses_latest_deadline(self):
+        tasks = [Task("A", execution=2, deadline=6, release=1)]
+        self.assertEqual(run_edf(tasks).horizon, 7)
+
+    def test_mlfq_run_ends_when_last_process_finishes(self):
+        processes = [Process("P1", arrival=0, burst=3), Process("P2", arrival=5, burst=2)]
+        result = run_mlfq(processes, MLFQConfig(quanta=(2, 4)))
+        self.assertEqual(result.horizon, 11)  # last arrival + total work + 1
+        self.assertEqual(result.end_time, 7)
+
+
+class ComparisonFindingTests(unittest.TestCase):
+    def test_equal_miss_counts_are_reported_as_a_shared_result(self):
+        tasks = [Task("A", execution=2, period=4), Task("B", execution=3, period=4)]
+        report = compare_realtime(tasks, horizon=12)
+        misses = {report.metric_values["deadline_misses"][name] for name in report.algorithms}
+        self.assertEqual(len(misses), 1)
+        self.assertIn(
+            f"Every algorithm missed {misses.pop()} deadline(s) within the simulated window.",
+            report.findings,
+        )
+
+
+class EdgeCaseTests(unittest.TestCase):
+    def test_workload_released_entirely_after_horizon_gives_empty_but_valid_run(self):
+        result = run_edf([Task("A", execution=1, deadline=5, release=10)], horizon=5)
+        self.assertEqual(result.metrics.total_jobs, 0)
+        self.assertEqual(result.metrics.cpu_utilization, 0.0)
+        self.assertEqual(result.metrics.idle_time, 5)
+        self.assertEqual(jobs_to_csv(result), "")
+
+    def test_identical_average_waiting_is_explained(self):
+        processes = [Process("P1", arrival=4, burst=3), Process("P2", arrival=2, burst=2), Process("P3", arrival=1, burst=1)]
+        report = compare_mlfq(processes, quanta=(2, 4), aging_threshold=3)
+        self.assertIn(
+            "Average waiting time is identical: aging changes when a process waits, not the total time it waits.",
+            report.findings,
+        )
+
+    def test_mixed_workload_horizon_respects_periodic_tasks(self):
+        tasks = [Task("T", execution=1, period=5), Task("A", execution=1, deadline=3)]
+        self.assertEqual(default_realtime_horizon(tasks)[0], 10)
+
+    def test_aperiodic_task_has_zero_utilization_in_analysis(self):
+        report = analyse_rms([Task("T", execution=1, period=4), Task("A", execution=1, deadline=3)])
+        self.assertEqual(report.verdict, VERDICT_NOT_APPLICABLE)
+        per_task = {t.name: t.utilization for t in report.per_task}
+        self.assertEqual(per_task["A"], 0.0)
+
+    def test_unknown_sample_keys_are_rejected(self):
+        with self.assertRaises(KeyError):
+            mlfq_sample("no-such-sample")
+        with self.assertRaises(KeyError):
+            realtime_sample("no-such-sample")
+
+    def test_bound_needs_at_least_one_task(self):
+        with self.assertRaises(ValueError):
+            liu_layland_bound(0)
 
 
 if __name__ == "__main__":

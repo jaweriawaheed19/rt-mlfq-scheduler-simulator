@@ -163,21 +163,24 @@ def render() -> None:
 
     full_tab, step_tab = st.tabs(["Full run", "Step-by-step"])
 
+    run_key = (tuple(processes), config, horizon)
     with full_tab:
         if st.button("Run MLFQ simulation", type="primary", key="mlfq_run"):
             try:
                 result = run_mlfq(processes, config, horizon)
-                st.session_state["mlfq_result"] = result
+                st.session_state["mlfq_result"] = (run_key, result)
                 remember_run(f"MLFQ ({len(processes)} processes)", result)
             except ValidationError as exc:
                 show_validation_errors(exc.errors)
                 st.session_state.pop("mlfq_result", None)
         stored = st.session_state.get("mlfq_result")
-        if stored is not None:
-            render_result(stored, title="MLFQ results", key="mlfq_full")
-            _queue_explorer(stored, labels)
-        else:
+        if stored is None:
             st.caption("Run the simulation to see the queue timeline, metrics and job table.")
+        elif stored[0] != run_key:
+            st.info("The processes, queue settings or horizon have changed since the last run. Press the run button to update the results.")
+        else:
+            render_result(stored[1], title="MLFQ results", key="mlfq_full")
+            _queue_explorer(stored[1], labels)
 
     with step_tab:
         st.caption("Advance one tick, one scheduling event, or play the simulation at a chosen speed.")

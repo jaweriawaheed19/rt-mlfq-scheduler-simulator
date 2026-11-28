@@ -7,6 +7,8 @@ Run from the project folder with:
 
 import streamlit as st
 
+from scheduler_lab import __version__
+
 st.set_page_config(page_title="RT-MLFQ Scheduler Lab", page_icon=":material/memory:", layout="wide")
 
 from ui.state import init_state  # noqa: E402
@@ -28,7 +30,7 @@ pages = [
 navigation = st.navigation(pages)
 
 with st.sidebar:
-    st.caption("RT-MLFQ Scheduler Lab v1.0")
+    st.caption(f"RT-MLFQ Scheduler Lab v{__version__}")
     st.caption("Python · Streamlit · Plotly")
 
 navigation.run()

@@ -138,7 +138,7 @@ def render_result(result: SimulationResult, *, title: str = "Results", key: str 
     st.caption(
         f"Simulated window: t = 0 to {result.end_time}. Triangles mark releases; red crosses mark absolute deadlines."
         if result.workload_kind == "realtime"
-        else f"Simulated window: t = 0 to {result.end_time}. Triangles mark arrivals."
+        else f"Simulated window: t = 0 to {result.end_time}. Triangles mark arrivals; orange markers show demotions and teal diamonds show aging promotions."
     )
     st.plotly_chart(gantt_figure(result), use_container_width=True, key=f"{key}_gantt")
 
@@ -227,6 +227,12 @@ def _toggle(key: str, value: bool) -> None:
     st.session_state[key] = value
 
 
+def _reset_stepper(sim_key: str, play_key: str) -> None:
+    """Discard the running step-by-step simulation and stop playback."""
+    st.session_state.pop(sim_key, None)
+    st.session_state[play_key] = False
+
+
 def render_stepper(
     prefix: str,
     start: Callable[[], Simulator],
@@ -243,7 +249,7 @@ def render_stepper(
     play_key = f"{prefix}_playing"
     st.session_state.setdefault(play_key, False)
 
-    c1, c2, c3, c4 = st.columns([1.3, 1, 1.2, 1])
+    c1, c2, c3, c4, c5 = st.columns([1.3, 1, 1.2, 1, 1])
     if c1.button("Start / restart", key=f"{prefix}_start", use_container_width=True, type="primary"):
         try:
             st.session_state[sim_key] = start()
@@ -264,6 +270,7 @@ def render_stepper(
         c4.button("Pause", key=f"{prefix}_pause", use_container_width=True, on_click=_toggle, args=(play_key, False))
     else:
         c4.button("Play", key=f"{prefix}_play", use_container_width=True, disabled=sim.finished, on_click=_toggle, args=(play_key, True))
+    c5.button("Reset", key=f"{prefix}_reset", use_container_width=True, on_click=_reset_stepper, args=(sim_key, play_key))
 
     speed = st.slider("Playback speed (ticks per second)", 1, 10, 3, key=f"{prefix}_speed")
 

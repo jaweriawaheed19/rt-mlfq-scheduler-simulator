@@ -204,5 +204,36 @@ class MLFQTests(unittest.TestCase):
         self.assertEqual(snapshot["queues"][0], ["P2"])
 
 
+class SimultaneousReleaseTests(unittest.TestCase):
+    """Equal deadlines, equal priorities and simultaneous releases are deterministic.
+
+    Expected timelines are worked out by hand from the tie-breaking rules.
+    """
+
+    def test_edf_equal_deadlines_follow_declaration_order(self):
+        # Both released at t=0 with deadline 4. Ties fall to admission order.
+        ab = run_edf([Task("A", execution=2, deadline=4), Task("B", execution=2, deadline=4)], horizon=4)
+        ba = run_edf([Task("B", execution=2, deadline=4), Task("A", execution=2, deadline=4)], horizon=4)
+        self.assertEqual(spans(ab), [(0, 2, "A#1"), (2, 4, "B#1")])
+        self.assertEqual(spans(ba), [(0, 2, "B#1"), (2, 4, "A#1")])
+
+    def test_rms_simultaneous_release_runs_shorter_period_first(self):
+        # A is declared first but has the longer period (8), so B (period 4) wins at t=0.
+        tasks = [Task("A", execution=2, period=8), Task("B", execution=1, period=4)]
+        result = run_rms(tasks, horizon=5)
+        self.assertEqual(
+            spans(result),
+            [(0, 1, "B#1"), (1, 3, "A#1"), (3, 4, None), (4, 5, "B#2")],
+        )
+
+    def test_mlfq_simultaneous_arrivals_join_queue_in_declaration_order(self):
+        # Both processes arrive at t=0 and enter queue 0. P1 is declared first.
+        config = MLFQConfig(quanta=(2, 4), aging_threshold=None)
+        p1_first = run_mlfq([Process("P1", 0, 2), Process("P2", 0, 2)], config)
+        p2_first = run_mlfq([Process("P2", 0, 2), Process("P1", 0, 2)], config)
+        self.assertEqual(spans(p1_first), [(0, 2, "P1"), (2, 4, "P2")])
+        self.assertEqual(spans(p2_first), [(0, 2, "P2"), (2, 4, "P1")])
+
+
 if __name__ == "__main__":
     unittest.main()

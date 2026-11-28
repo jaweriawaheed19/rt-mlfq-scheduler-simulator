@@ -85,9 +85,10 @@ def render() -> None:
         else:
             st.caption(f"Workload from the Real-Time page: {len(tasks)} task(s).")
 
+        run_key = ("realtime", tuple(tasks), horizon)
         if st.button("Run comparison", type="primary", key="cmp_run_rt"):
             try:
-                st.session_state["cmp_report"] = compare_realtime(tasks, horizon)
+                st.session_state["cmp_report"] = (run_key, compare_realtime(tasks, horizon))
             except ValidationError as exc:
                 show_validation_errors(exc.errors)
                 st.session_state.pop("cmp_report", None)
@@ -107,22 +108,26 @@ def render() -> None:
             key="cmp_threshold",
             help="The no-aging variant always runs with aging disabled. This value applies to the aging variant.",
         )
+        run_key = ("process", tuple(processes), config.quanta, int(threshold), config.promotion_levels, horizon)
         if st.button("Run comparison", type="primary", key="cmp_run_mlfq"):
             try:
-                st.session_state["cmp_report"] = compare_mlfq(
+                report = compare_mlfq(
                     processes,
                     quanta=config.quanta,
                     aging_threshold=int(threshold),
                     promotion_levels=config.promotion_levels,
                     horizon=horizon,
                 )
+                st.session_state["cmp_report"] = (run_key, report)
             except ValidationError as exc:
                 show_validation_errors(exc.errors)
                 st.session_state.pop("cmp_report", None)
 
-    report = st.session_state.get("cmp_report")
-    expected_kind = "realtime" if mode == REALTIME_MODE else "process"
-    if report is None or report.workload_kind != expected_kind:
+    stored = st.session_state.get("cmp_report")
+    if stored is None or stored[0][0] != ("realtime" if mode == REALTIME_MODE else "process"):
         st.caption("Press Run comparison to generate the side-by-side results.")
         return
-    _show_report(report)
+    if stored[0] != run_key:
+        st.info("The workload or settings have changed since the last comparison. Press Run comparison to update the results.")
+        return
+    _show_report(stored[1])
