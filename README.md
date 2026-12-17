@@ -4,6 +4,7 @@
 
 ### An Interactive Real-Time and Multilevel Feedback Queue Scheduling Simulator
 
+[![Ubuntu](https://img.shields.io/badge/Ubuntu-22.04%2B-E95420?style=for-the-badge&logo=ubuntu&logoColor=white)](https://ubuntu.com/)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![Streamlit](https://img.shields.io/badge/Streamlit-Interactive%20UI-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://streamlit.io/)
 [![Plotly](https://img.shields.io/badge/Plotly-Visualizations-3F4F75?style=for-the-badge&logo=plotly&logoColor=white)](https://plotly.com/python/)
@@ -22,6 +23,14 @@
 The application lets users define workloads, run or step through simulations, inspect scheduling decisions, visualize CPU activity, and compare algorithm behaviour through metrics and charts.
 
 The scheduling engine is separated from the Streamlit interface, making the core simulation logic independently testable.
+
+## Project Information
+
+| | |
+|---|---|
+| **Course** | Operating Systems |
+| **Group members** | Amna Aamir (022), Jaweria Waheed (054) |
+| **Environment** | Ubuntu 22.04 or later, Python 3.10 or later |
 
 ## Features
 
@@ -55,63 +64,83 @@ The scheduling engine is separated from the Streamlit interface, making the core
 
 ## Getting Started
 
+The simulator runs on **Ubuntu 22.04 or later** (native install, virtual machine, or WSL2).
+
 ### Prerequisites
 
-- Python **3.10 or newer**
-- pip
-- A modern web browser
+Install Git, Python 3 with `venv` support, pip and GNU Make:
+
+```bash
+sudo apt update
+sudo apt install -y git python3 python3-venv python3-pip make
+python3 --version   # must be 3.10 or newer
+```
 
 ### 1. Clone the repository
 
 ```bash
+cd ~
 git clone https://github.com/jaweriawaheed19/rt-mlfq-scheduler-simulator.git
 cd rt-mlfq-scheduler-simulator
 ```
 
-Alternatively, download the repository ZIP from GitHub and extract it.
-
-### 2. Create a virtual environment
-
-**Windows — PowerShell**
-
-```powershell
-py -3 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-```
-
-If PowerShell blocks activation, you can use Command Prompt instead:
-
-```cmd
-.venv\Scripts\activate.bat
-```
-
-**macOS / Linux**
+### 2. Build (create the environment and install dependencies)
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
+make setup
 ```
 
-### 3. Install dependencies
+This creates a `.venv/` virtual environment and installs the packages listed in `requirements.txt`.
+
+### 3. Run the application
 
 ```bash
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
+make run
 ```
 
-### 4. Launch the application
-
-```bash
-streamlit run app.py
-```
-
-Streamlit will provide a local URL, normally:
+Streamlit prints a local URL, normally:
 
 ```text
 http://localhost:8501
 ```
 
-Open that address in your browser to use the simulator.
+Open it in Firefox or any other browser. Press `Ctrl+C` in the terminal to stop the server.
+
+### 4. Run the tests
+
+```bash
+make test
+```
+
+### Make targets
+
+| Command | Description |
+|---|---|
+| `make setup` | Create `.venv` and install dependencies. |
+| `make run` | Start the web application. |
+| `make test` | Run the full automated test suite. |
+| `make samples` | Regenerate the CSV results in `samples/output/` from `samples/input/`. |
+| `make clean` | Remove `.venv` and cache files. |
+
+### Manual setup (without Make)
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+On later sessions, only the last two lines of the manual route are needed (`source .venv/bin/activate`, then `streamlit run app.py`).
+
+### Running a workload without the web interface
+
+The helper script `scripts/run_workload.py` runs a JSON workload through the same engine and prints a summary:
+
+```bash
+.venv/bin/python scripts/run_workload.py samples/input/rt_edf_wins.json
+.venv/bin/python scripts/run_workload.py samples/input/mlfq_mixed.json --out /tmp/results
+```
 
 ## Using the Simulator
 
@@ -172,63 +201,41 @@ MLFQ uses multiple priority queues to schedule processes according to their CPU 
 
 Aging helps prevent starvation. When a waiting process reaches the configured aging threshold, it can be promoted by a specified number of queue levels. Promotions and demotions are recorded in the simulation events.
 
-## Project Architecture
-
-The project separates scheduling logic, interface components, and application screens.
+## Repository Structure
 
 ```text
 rt-mlfq-scheduler-simulator/
-│
-├── app.py
+├── README.md
+├── Makefile                 # setup, run, test, samples, clean
 ├── requirements.txt
-├── .gitignore
+├── app.py                   # application entry point and navigation
 │
-├── .streamlit/
-│   └── config.toml
+├── scheduler_lab/           # scheduling engine (no UI code)
+│   ├── models.py            # Task, Process, Job, Metrics, SimulationResult
+│   ├── validation.py        # input validation
+│   ├── workloads.py         # job generation and horizons
+│   ├── simulator.py         # tick-based simulation engine
+│   ├── runner.py            # public run/create functions
+│   ├── metrics.py           # performance metrics
+│   ├── schedulability.py    # RMS utilization analysis
+│   ├── comparison.py        # algorithm comparison
+│   ├── samples.py           # built-in scenarios
+│   ├── export.py            # CSV export
+│   └── policies/            # edf.py, rms.py, mlfq.py, base.py
 │
-├── scheduler_lab/
-│   ├── __init__.py
-│   ├── models.py
-│   ├── validation.py
-│   ├── workloads.py
-│   ├── simulator.py
-│   ├── runner.py
-│   ├── metrics.py
-│   ├── schedulability.py
-│   ├── comparison.py
-│   ├── samples.py
-│   ├── export.py
-│   │
-│   └── policies/
-│       ├── __init__.py
-│       ├── base.py
-│       ├── edf.py
-│       ├── rms.py
-│       └── mlfq.py
+├── ui/                      # Streamlit components, forms, charts, theme
+├── views/                   # application screens (home, realtime, mlfq, ...)
+├── scripts/                 # run_workload.py: command-line helper
 │
-├── ui/
-│   ├── __init__.py
-│   ├── forms.py
-│   ├── charts.py
-│   ├── components.py
-│   ├── state.py
-│   └── theme.py
+├── tests/                   # automated tests (116)
+│   ├── test_*.py            # unittest test modules
+│   └── expected/            # expected CSV output for the sample workloads
 │
-├── views/
-│   ├── __init__.py
-│   ├── home.py
-│   ├── realtime.py
-│   ├── mlfq.py
-│   ├── compare.py
-│   ├── details.py
-│   └── guide.py
+├── samples/
+│   ├── input/               # example workloads (JSON)
+│   └── output/              # results generated from the inputs (CSV)
 │
-└── tests/
-    ├── __init__.py
-    ├── test_algorithms.py
-    ├── test_forms.py
-    └── test_support.py
-    └── test_properties.py
+└── docs/                    # architecture, user manual and test documentation
 ```
 
 | Component | Responsibility |
@@ -237,14 +244,21 @@ rt-mlfq-scheduler-simulator/
 | `scheduler_lab/policies/` | Independent implementations of EDF, RMS, and MLFQ scheduling policies. |
 | `ui/` | Reusable Streamlit interface components, forms, charts, styling, and session-state helpers. |
 | `views/` | Individual application screens. |
-| `tests/` | Automated tests for algorithms, validation, metrics, simulation behaviour, and supporting functionality. |
+| `scripts/` | Command-line helper that runs JSON workloads without the interface. |
+| `tests/` | Automated tests for algorithms, validation, metrics, simulation behaviour, sample workloads and supporting functionality. |
+| `samples/` | Example input workloads and the output they produce. |
+| `docs/` | Architecture notes, user manual and test plan. |
 | `app.py` | Application entry point and navigation. |
 
 ## Testing
 
-The project uses Python's built-in `unittest` framework.
+The project uses Python's built-in `unittest` framework. From the project root:
 
-Run the complete test suite from the project root:
+```bash
+make test
+```
+
+or, with the virtual environment active:
 
 ```bash
 python -m unittest discover -s tests -p "test_*.py" -v
@@ -260,6 +274,9 @@ The tests cover:
 - Scheduling metrics and event ordering.
 - Step-by-step simulation consistency.
 - Comparison logic and CSV exports.
+- Sample workloads, compared against the expected output stored in `tests/expected/`.
+
+See [docs/test_plan.md](docs/test_plan.md) for the full test-case table.
 
 ## Simulation Model and Assumptions
 
@@ -290,6 +307,7 @@ The simulator is educational: it models scheduling behaviour rather than control
 | Plotly | Scheduling charts and visualizations |
 | pandas | Tabular data handling and CSV-related operations |
 | unittest | Automated testing |
+| GNU Make | Setup, run and test shortcuts |
 
 <div align="center">
 
