@@ -19,24 +19,14 @@ env/
 .coverage
 .coverage.*
 htmlcov/
-.tox/
-.nox/
 
 # Build and distribution
 build/
 dist/
 *.egg-info/
 
-# IDE settings
-.vscode/
+# Editor and temporary files
 .idea/
-
-# OS generated files
-.DS_Store
-Thumbs.db
-desktop.ini
-
-# Temporary and backup files
 *.tmp
 *.bak
 *.old

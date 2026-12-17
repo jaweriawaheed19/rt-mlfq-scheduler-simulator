@@ -1,4 +1,4 @@
-﻿"""RT-MLFQ Scheduler Lab: Streamlit entry point.
+"""RT-MLFQ Scheduler Lab: Streamlit entry point.
 
 Run from the project folder with:
 
@@ -31,6 +31,5 @@ navigation = st.navigation(pages)
 
 with st.sidebar:
     st.caption(f"RT-MLFQ Scheduler Lab v{__version__}")
-    st.caption("Python · Streamlit · Plotly")
 
 navigation.run()

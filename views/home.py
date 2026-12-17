@@ -1,4 +1,4 @@
-"""Home dashboard: introduction, navigation guidance, recent runs and feature coverage."""
+"""Home dashboard: introduction, navigation guidance and recent runs."""
 
 from __future__ import annotations
 
@@ -8,25 +8,6 @@ import streamlit as st
 from ui.components import fmt
 from ui.state import run_history
 from ui.theme import page_header
-
-_COVERAGE = [
-    ("EDF with preemption and deadline tracking", "Real-Time Scheduling, algorithm EDF"),
-    ("RMS with periodic releases and fixed priorities", "Real-Time Scheduling, algorithm RMS"),
-    ("RMS utilization test and sufficient bound", "Real-Time Scheduling, RMS schedulability analysis"),
-    ("Task configuration: create, edit, delete, reset, samples", "Real-Time Scheduling, Task set panel"),
-    ("MLFQ queues, quanta, demotion and FIFO round robin", "MLFQ Simulator, Scheduler configuration"),
-    ("Aging with configurable threshold and promotion levels", "MLFQ Simulator, aging controls"),
-    ("Gantt timeline with idle intervals and labels", "All simulators, Timeline section"),
-    ("Metrics: waiting, turnaround, response, utilization, switches, misses", "Metric cards and Job results"),
-    ("Simulation controls: step, next event, play, pause, speed, reset", "Step-by-step tab"),
-    ("Queue-state view", "MLFQ Simulator, Queue state explorer and step-by-step"),
-    ("Sample scenarios", "Sample scenario selector on each simulator"),
-    ("Extra 1: Algorithm comparison laboratory", "Comparison Laboratory"),
-    ("Extra 2: Step-by-step interactive simulation", "Step-by-step tab on each simulator"),
-    ("Extra 3: Scheduling decision explanations", "Simulation Details, Decision explanations, and the event log"),
-    ("Own feature: CSV export of jobs, events and metrics", "Simulation Details, download buttons"),
-]
-
 
 def render() -> None:
     page_header(
@@ -89,10 +70,3 @@ def render() -> None:
                 }
             )
         st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
-
-    with st.expander("Feature coverage: where each requirement is implemented"):
-        st.dataframe(
-            pd.DataFrame(_COVERAGE, columns=["Requirement", "Where to find it"]),
-            hide_index=True,
-            use_container_width=True,
-        )
