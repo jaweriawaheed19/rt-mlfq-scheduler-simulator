@@ -1,0 +1,29 @@
+time,event,job,message
+0,release,L,L arrives at t=0 (needs 4 tick(s)).
+0,dispatch,L,"MLFQ selects L from queue 0, the highest non-empty queue, because it is at the head of that queue's FIFO list."
+1,demote,L,"L used its full 1-tick quantum at queue 0, so it is demoted to queue 1."
+1,release,S1,S1 arrives at t=1 (needs 1 tick(s)).
+1,dispatch,S1,"MLFQ selects S1 from queue 0, the highest non-empty queue, because it is at the head of that queue's FIFO list."
+2,complete,S1,S1 completes at t=2.
+2,release,S2,S2 arrives at t=2 (needs 1 tick(s)).
+2,dispatch,S2,"MLFQ selects S2 from queue 0, the highest non-empty queue, because it is at the head of that queue's FIFO list."
+3,complete,S2,S2 completes at t=3.
+3,release,S3,S3 arrives at t=3 (needs 1 tick(s)).
+3,dispatch,S3,"MLFQ selects S3 from queue 0, the highest non-empty queue, because it is at the head of that queue's FIFO list."
+4,complete,S3,S3 completes at t=4.
+4,promote,L,"Aging: L waited 3 ticks without the CPU, so it is promoted from queue 1 to queue 0."
+4,release,S4,S4 arrives at t=4 (needs 1 tick(s)).
+4,dispatch,L,"MLFQ selects L from queue 0, the highest non-empty queue, because it is at the head of that queue's FIFO list (1 other job(s) wait behind it)."
+5,demote,L,"L used its full 1-tick quantum at queue 0, so it is demoted to queue 1."
+5,release,S5,S5 arrives at t=5 (needs 1 tick(s)).
+5,dispatch,S4,"MLFQ selects S4 from queue 0, the highest non-empty queue, because it is at the head of that queue's FIFO list (1 other job(s) wait behind it)."
+6,complete,S4,S4 completes at t=6.
+6,release,S6,S6 arrives at t=6 (needs 1 tick(s)).
+6,dispatch,S5,"MLFQ selects S5 from queue 0, the highest non-empty queue, because it is at the head of that queue's FIFO list (1 other job(s) wait behind it)."
+7,complete,S5,S5 completes at t=7.
+7,dispatch,S6,"MLFQ selects S6 from queue 0, the highest non-empty queue, because it is at the head of that queue's FIFO list."
+8,complete,S6,S6 completes at t=8.
+8,promote,L,"Aging: L waited 3 ticks without the CPU, so it is promoted from queue 1 to queue 0."
+8,dispatch,L,"MLFQ selects L from queue 0, the highest non-empty queue, because it is at the head of that queue's FIFO list."
+9,demote,L,"L used its full 1-tick quantum at queue 0, so it is demoted to queue 1."
+10,complete,L,L completes at t=10.

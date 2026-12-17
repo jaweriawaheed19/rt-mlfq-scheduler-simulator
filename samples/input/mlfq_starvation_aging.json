@@ -1,0 +1,52 @@
+{
+  "name": "Starvation and aging",
+  "description": "A steady stream of short processes keeps the top queue busy. Without aging the long process L waits for six uninterrupted ticks. With aging enabled (threshold 3) it is promoted and never waits more than three. Compare the two in the Comparison Lab.",
+  "algorithms": [
+    "MLFQ"
+  ],
+  "processes": [
+    {
+      "name": "L",
+      "arrival": 0,
+      "burst": 4
+    },
+    {
+      "name": "S1",
+      "arrival": 1,
+      "burst": 1
+    },
+    {
+      "name": "S2",
+      "arrival": 2,
+      "burst": 1
+    },
+    {
+      "name": "S3",
+      "arrival": 3,
+      "burst": 1
+    },
+    {
+      "name": "S4",
+      "arrival": 4,
+      "burst": 1
+    },
+    {
+      "name": "S5",
+      "arrival": 5,
+      "burst": 1
+    },
+    {
+      "name": "S6",
+      "arrival": 6,
+      "burst": 1
+    }
+  ],
+  "mlfq": {
+    "quanta": [
+      1,
+      4
+    ],
+    "aging_threshold": 3,
+    "promotion_levels": 1
+  }
+}

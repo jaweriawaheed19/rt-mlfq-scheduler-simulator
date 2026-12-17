@@ -1,0 +1,21 @@
+{
+  "name": "Aperiodic jobs with preemption (EDF)",
+  "description": "Task B arrives at t=1 with a closer deadline than running task A, so EDF preempts A. A resumes once B completes. RMS cannot run this set because aperiodic tasks have no period.",
+  "algorithms": [
+    "EDF",
+    "RMS"
+  ],
+  "tasks": [
+    {
+      "name": "A",
+      "execution": 4,
+      "deadline": 10
+    },
+    {
+      "name": "B",
+      "execution": 2,
+      "deadline": 4,
+      "release": 1
+    }
+  ]
+}

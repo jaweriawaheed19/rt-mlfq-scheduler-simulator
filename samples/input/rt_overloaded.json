@@ -1,0 +1,20 @@
+{
+  "name": "Overloaded set (U > 1)",
+  "description": "Utilization is 1.35. No algorithm can meet every deadline, so misses appear under both EDF and RMS. Use it to see how the analysis reports overload.",
+  "algorithms": [
+    "EDF",
+    "RMS"
+  ],
+  "tasks": [
+    {
+      "name": "T1",
+      "execution": 3,
+      "period": 4
+    },
+    {
+      "name": "T2",
+      "execution": 3,
+      "period": 5
+    }
+  ]
+}

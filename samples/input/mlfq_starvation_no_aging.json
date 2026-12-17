@@ -1,0 +1,50 @@
+{
+  "name": "Starvation without aging",
+  "description": "Same workload as mlfq_starvation_aging but with aging disabled: the long process L waits six uninterrupted ticks.",
+  "algorithms": [
+    "MLFQ"
+  ],
+  "processes": [
+    {
+      "name": "L",
+      "arrival": 0,
+      "burst": 4
+    },
+    {
+      "name": "S1",
+      "arrival": 1,
+      "burst": 1
+    },
+    {
+      "name": "S2",
+      "arrival": 2,
+      "burst": 1
+    },
+    {
+      "name": "S3",
+      "arrival": 3,
+      "burst": 1
+    },
+    {
+      "name": "S4",
+      "arrival": 4,
+      "burst": 1
+    },
+    {
+      "name": "S5",
+      "arrival": 5,
+      "burst": 1
+    },
+    {
+      "name": "S6",
+      "arrival": 6,
+      "burst": 1
+    }
+  ],
+  "mlfq": {
+    "quanta": [
+      1,
+      4
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+time,event,job,message
+0,release,P1,P1 arrives at t=0 (needs 10 tick(s)).
+0,dispatch,P1,"MLFQ selects P1 from queue 0, the highest non-empty queue, because it is at the head of that queue's FIFO list."
+1,release,P2,P2 arrives at t=1 (needs 2 tick(s)).
+2,demote,P1,"P1 used its full 2-tick quantum at queue 0, so it is demoted to queue 1."
+2,dispatch,P2,"MLFQ selects P2 from queue 0, the highest non-empty queue, because it is at the head of that queue's FIFO list."
+4,complete,P2,P2 completes at t=4.
+4,dispatch,P1,"MLFQ selects P1 from queue 1, the highest non-empty queue, because it is at the head of that queue's FIFO list."
+8,demote,P1,"P1 used its full 4-tick quantum at queue 1, so it is demoted to queue 2."
+12,complete,P1,P1 completes at t=12.

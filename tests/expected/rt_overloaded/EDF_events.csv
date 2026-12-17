@@ -1,0 +1,31 @@
+time,event,job,message
+0,release,T1#1,"T1#1 arrives at t=0 (needs 3 tick(s), absolute deadline t=4)."
+0,release,T2#1,"T2#1 arrives at t=0 (needs 3 tick(s), absolute deadline t=5)."
+0,dispatch,T1#1,EDF selects T1#1: its absolute deadline t=4 is the earliest among 2 ready jobs (next is T2#1 with t=5).
+3,complete,T1#1,T1#1 completes at t=3.
+3,dispatch,T2#1,"EDF runs T2#1, the only ready job (absolute deadline t=5)."
+4,release,T1#2,"T1#2 arrives at t=4 (needs 3 tick(s), absolute deadline t=8)."
+5,release,T2#2,"T2#2 arrives at t=5 (needs 3 tick(s), absolute deadline t=10)."
+6,complete,T2#1,T2#1 completes at t=6.
+6,deadline_miss,T2#1,"T2#1 completed at t=6, after its deadline t=5."
+6,dispatch,T1#2,EDF selects T1#2: its absolute deadline t=8 is the earliest among 2 ready jobs (next is T2#2 with t=10).
+8,release,T1#3,"T1#3 arrives at t=8 (needs 3 tick(s), absolute deadline t=12)."
+9,complete,T1#2,T1#2 completes at t=9.
+9,deadline_miss,T1#2,"T1#2 completed at t=9, after its deadline t=8."
+9,dispatch,T2#2,EDF selects T2#2: its absolute deadline t=10 is the earliest among 2 ready jobs (next is T1#3 with t=12).
+10,release,T2#3,"T2#3 arrives at t=10 (needs 3 tick(s), absolute deadline t=15)."
+11,deadline_miss,T2#2,"T2#2 is still unfinished at t=11, past its deadline t=10."
+12,complete,T2#2,T2#2 completes at t=12.
+12,release,T1#4,"T1#4 arrives at t=12 (needs 3 tick(s), absolute deadline t=16)."
+12,dispatch,T1#3,EDF selects T1#3: its absolute deadline t=12 is the earliest among 3 ready jobs (next is T2#3 with t=15).
+13,deadline_miss,T1#3,"T1#3 is still unfinished at t=13, past its deadline t=12."
+15,complete,T1#3,T1#3 completes at t=15.
+15,release,T2#4,"T2#4 arrives at t=15 (needs 3 tick(s), absolute deadline t=20)."
+15,dispatch,T2#3,EDF selects T2#3: its absolute deadline t=15 is the earliest among 3 ready jobs (next is T1#4 with t=16).
+16,deadline_miss,T2#3,"T2#3 is still unfinished at t=16, past its deadline t=15."
+16,release,T1#5,"T1#5 arrives at t=16 (needs 3 tick(s), absolute deadline t=20)."
+17,deadline_miss,T1#4,"T1#4 is still unfinished at t=17, past its deadline t=16."
+18,complete,T2#3,T2#3 completes at t=18.
+18,dispatch,T1#4,EDF selects T1#4: its absolute deadline t=16 is the earliest among 3 ready jobs (next is T2#4 with t=20).
+20,deadline_miss,T2#4,"T2#4 was still unfinished when the simulation ended at t=20, and its deadline t=20 had passed."
+20,deadline_miss,T1#5,"T1#5 was still unfinished when the simulation ended at t=20, and its deadline t=20 had passed."

@@ -1,0 +1,40 @@
+time,event,job,message
+0,release,T1#1,"T1#1 arrives at t=0 (needs 2 tick(s), absolute deadline t=5)."
+0,release,T2#1,"T2#1 arrives at t=0 (needs 4 tick(s), absolute deadline t=7)."
+0,dispatch,T1#1,EDF selects T1#1: its absolute deadline t=5 is the earliest among 2 ready jobs (next is T2#1 with t=7).
+2,complete,T1#1,T1#1 completes at t=2.
+2,dispatch,T2#1,"EDF runs T2#1, the only ready job (absolute deadline t=7)."
+5,release,T1#2,"T1#2 arrives at t=5 (needs 2 tick(s), absolute deadline t=10)."
+6,complete,T2#1,T2#1 completes at t=6.
+6,dispatch,T1#2,"EDF runs T1#2, the only ready job (absolute deadline t=10)."
+7,release,T2#2,"T2#2 arrives at t=7 (needs 4 tick(s), absolute deadline t=14)."
+8,complete,T1#2,T1#2 completes at t=8.
+8,dispatch,T2#2,"EDF runs T2#2, the only ready job (absolute deadline t=14)."
+10,release,T1#3,"T1#3 arrives at t=10 (needs 2 tick(s), absolute deadline t=15)."
+12,complete,T2#2,T2#2 completes at t=12.
+12,dispatch,T1#3,"EDF runs T1#3, the only ready job (absolute deadline t=15)."
+14,complete,T1#3,T1#3 completes at t=14.
+14,release,T2#3,"T2#3 arrives at t=14 (needs 4 tick(s), absolute deadline t=21)."
+14,dispatch,T2#3,"EDF runs T2#3, the only ready job (absolute deadline t=21)."
+15,release,T1#4,"T1#4 arrives at t=15 (needs 2 tick(s), absolute deadline t=20)."
+15,preempt,T2#3,T2#3 is preempted by T1#4 at t=15.
+15,dispatch,T1#4,EDF selects T1#4: its absolute deadline t=20 is the earliest among 2 ready jobs (next is T2#3 with t=21).
+17,complete,T1#4,T1#4 completes at t=17.
+17,dispatch,T2#3,"EDF runs T2#3, the only ready job (absolute deadline t=21)."
+20,complete,T2#3,T2#3 completes at t=20.
+20,release,T1#5,"T1#5 arrives at t=20 (needs 2 tick(s), absolute deadline t=25)."
+20,dispatch,T1#5,"EDF runs T1#5, the only ready job (absolute deadline t=25)."
+21,release,T2#4,"T2#4 arrives at t=21 (needs 4 tick(s), absolute deadline t=28)."
+22,complete,T1#5,T1#5 completes at t=22.
+22,dispatch,T2#4,"EDF runs T2#4, the only ready job (absolute deadline t=28)."
+25,release,T1#6,"T1#6 arrives at t=25 (needs 2 tick(s), absolute deadline t=30)."
+26,complete,T2#4,T2#4 completes at t=26.
+26,dispatch,T1#6,"EDF runs T1#6, the only ready job (absolute deadline t=30)."
+28,complete,T1#6,T1#6 completes at t=28.
+28,release,T2#5,"T2#5 arrives at t=28 (needs 4 tick(s), absolute deadline t=35)."
+28,dispatch,T2#5,"EDF runs T2#5, the only ready job (absolute deadline t=35)."
+30,release,T1#7,"T1#7 arrives at t=30 (needs 2 tick(s), absolute deadline t=35)."
+32,complete,T2#5,T2#5 completes at t=32.
+32,dispatch,T1#7,"EDF runs T1#7, the only ready job (absolute deadline t=35)."
+34,complete,T1#7,T1#7 completes at t=34.
+34,idle,,CPU becomes idle at t=34: no job is ready.

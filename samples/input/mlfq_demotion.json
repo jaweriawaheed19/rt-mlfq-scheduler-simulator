@@ -1,0 +1,26 @@
+{
+  "name": "Queue demotion",
+  "description": "P1 is CPU-bound and uses its full 2-tick quantum, so it drops to queue 1. P2 arrives later at the top queue and runs first. Aging is disabled so the demotion is the only queue movement.",
+  "algorithms": [
+    "MLFQ"
+  ],
+  "processes": [
+    {
+      "name": "P1",
+      "arrival": 0,
+      "burst": 10
+    },
+    {
+      "name": "P2",
+      "arrival": 1,
+      "burst": 2
+    }
+  ],
+  "mlfq": {
+    "quanta": [
+      2,
+      4,
+      8
+    ]
+  }
+}

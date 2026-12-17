@@ -1,0 +1,12 @@
+job,task,release,execution,absolute_deadline,first_start,completion,response_time,turnaround_time,waiting_time,longest_wait,demotions,promotions,deadline_status
+T1#1,T1,0,1,4,0,1,0,1,0,0,0,0,met
+T2#1,T2,0,1,5,1,2,1,2,1,1,0,0,met
+T3#1,T3,0,2,10,2,4,2,4,2,2,0,0,met
+T1#2,T1,4,1,8,4,5,0,1,0,0,0,0,met
+T2#2,T2,5,1,10,5,6,0,1,0,0,0,0,met
+T1#3,T1,8,1,12,8,9,0,1,0,0,0,0,met
+T2#3,T2,10,1,15,10,11,0,1,0,0,0,0,met
+T3#2,T3,10,2,20,11,14,1,4,2,1,0,0,met
+T1#4,T1,12,1,16,12,13,0,1,0,0,0,0,met
+T2#4,T2,15,1,20,15,16,0,1,0,0,0,0,met
+T1#5,T1,16,1,20,16,17,0,1,0,0,0,0,met

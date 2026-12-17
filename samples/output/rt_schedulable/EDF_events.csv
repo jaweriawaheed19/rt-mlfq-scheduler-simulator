@@ -1,0 +1,40 @@
+time,event,job,message
+0,release,T1#1,"T1#1 arrives at t=0 (needs 1 tick(s), absolute deadline t=4)."
+0,release,T2#1,"T2#1 arrives at t=0 (needs 1 tick(s), absolute deadline t=5)."
+0,release,T3#1,"T3#1 arrives at t=0 (needs 2 tick(s), absolute deadline t=10)."
+0,dispatch,T1#1,EDF selects T1#1: its absolute deadline t=4 is the earliest among 3 ready jobs (next is T2#1 with t=5).
+1,complete,T1#1,T1#1 completes at t=1.
+1,dispatch,T2#1,EDF selects T2#1: its absolute deadline t=5 is the earliest among 2 ready jobs (next is T3#1 with t=10).
+2,complete,T2#1,T2#1 completes at t=2.
+2,dispatch,T3#1,"EDF runs T3#1, the only ready job (absolute deadline t=10)."
+4,complete,T3#1,T3#1 completes at t=4.
+4,release,T1#2,"T1#2 arrives at t=4 (needs 1 tick(s), absolute deadline t=8)."
+4,dispatch,T1#2,"EDF runs T1#2, the only ready job (absolute deadline t=8)."
+5,complete,T1#2,T1#2 completes at t=5.
+5,release,T2#2,"T2#2 arrives at t=5 (needs 1 tick(s), absolute deadline t=10)."
+5,dispatch,T2#2,"EDF runs T2#2, the only ready job (absolute deadline t=10)."
+6,complete,T2#2,T2#2 completes at t=6.
+6,idle,,CPU becomes idle at t=6: no job is ready.
+8,release,T1#3,"T1#3 arrives at t=8 (needs 1 tick(s), absolute deadline t=12)."
+8,dispatch,T1#3,"EDF runs T1#3, the only ready job (absolute deadline t=12)."
+9,complete,T1#3,T1#3 completes at t=9.
+9,idle,,CPU becomes idle at t=9: no job is ready.
+10,release,T2#3,"T2#3 arrives at t=10 (needs 1 tick(s), absolute deadline t=15)."
+10,release,T3#2,"T3#2 arrives at t=10 (needs 2 tick(s), absolute deadline t=20)."
+10,dispatch,T2#3,EDF selects T2#3: its absolute deadline t=15 is the earliest among 2 ready jobs (next is T3#2 with t=20).
+11,complete,T2#3,T2#3 completes at t=11.
+11,dispatch,T3#2,"EDF runs T3#2, the only ready job (absolute deadline t=20)."
+12,release,T1#4,"T1#4 arrives at t=12 (needs 1 tick(s), absolute deadline t=16)."
+12,preempt,T3#2,T3#2 is preempted by T1#4 at t=12.
+12,dispatch,T1#4,EDF selects T1#4: its absolute deadline t=16 is the earliest among 2 ready jobs (next is T3#2 with t=20).
+13,complete,T1#4,T1#4 completes at t=13.
+13,dispatch,T3#2,"EDF runs T3#2, the only ready job (absolute deadline t=20)."
+14,complete,T3#2,T3#2 completes at t=14.
+14,idle,,CPU becomes idle at t=14: no job is ready.
+15,release,T2#4,"T2#4 arrives at t=15 (needs 1 tick(s), absolute deadline t=20)."
+15,dispatch,T2#4,"EDF runs T2#4, the only ready job (absolute deadline t=20)."
+16,complete,T2#4,T2#4 completes at t=16.
+16,release,T1#5,"T1#5 arrives at t=16 (needs 1 tick(s), absolute deadline t=20)."
+16,dispatch,T1#5,"EDF runs T1#5, the only ready job (absolute deadline t=20)."
+17,complete,T1#5,T1#5 completes at t=17.
+17,idle,,CPU becomes idle at t=17: no job is ready.

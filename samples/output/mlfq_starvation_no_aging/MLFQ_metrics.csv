@@ -1,0 +1,17 @@
+metric,value
+algorithm,MLFQ (no aging)
+end_time,10
+total_jobs,7
+completed_jobs,7
+avg_turnaround,2.29
+avg_waiting,0.86
+avg_response,0
+max_waiting,6
+longest_wait,6
+cpu_utilization,100.0
+busy_time,10
+idle_time,0
+context_switches,7
+deadline_misses,
+promotions,0
+demotions,1

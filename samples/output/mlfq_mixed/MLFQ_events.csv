@@ -1,0 +1,21 @@
+time,event,job,message
+0,release,P1,P1 arrives at t=0 (needs 8 tick(s)).
+0,dispatch,P1,"MLFQ selects P1 from queue 0, the highest non-empty queue, because it is at the head of that queue's FIFO list."
+2,demote,P1,"P1 used its full 2-tick quantum at queue 0, so it is demoted to queue 1."
+2,release,P2,P2 arrives at t=2 (needs 3 tick(s)).
+2,dispatch,P2,"MLFQ selects P2 from queue 0, the highest non-empty queue, because it is at the head of that queue's FIFO list."
+4,demote,P2,"P2 used its full 2-tick quantum at queue 0, so it is demoted to queue 1."
+4,release,P3,P3 arrives at t=4 (needs 1 tick(s)).
+4,dispatch,P3,"MLFQ selects P3 from queue 0, the highest non-empty queue, because it is at the head of that queue's FIFO list."
+5,complete,P3,P3 completes at t=5.
+5,release,P4,P4 arrives at t=5 (needs 6 tick(s)).
+5,dispatch,P4,"MLFQ selects P4 from queue 0, the highest non-empty queue, because it is at the head of that queue's FIFO list."
+7,demote,P4,"P4 used its full 2-tick quantum at queue 0, so it is demoted to queue 1."
+7,dispatch,P1,"MLFQ selects P1 from queue 1, the highest non-empty queue, because it is at the head of that queue's FIFO list (2 other job(s) wait behind it)."
+11,demote,P1,"P1 used its full 4-tick quantum at queue 1, so it is demoted to queue 2."
+11,dispatch,P2,"MLFQ selects P2 from queue 1, the highest non-empty queue, because it is at the head of that queue's FIFO list (1 other job(s) wait behind it)."
+12,complete,P2,P2 completes at t=12.
+12,dispatch,P4,"MLFQ selects P4 from queue 1, the highest non-empty queue, because it is at the head of that queue's FIFO list."
+16,complete,P4,P4 completes at t=16.
+16,dispatch,P1,"MLFQ selects P1 from queue 2, the highest non-empty queue, because it is at the head of that queue's FIFO list."
+18,complete,P1,P1 completes at t=18.

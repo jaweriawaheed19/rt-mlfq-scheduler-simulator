@@ -1,0 +1,5 @@
+job,task,release,execution,absolute_deadline,first_start,completion,response_time,turnaround_time,waiting_time,longest_wait,demotions,promotions,deadline_status
+P1,P1,0,8,,0,18,0,18,10,5,2,0,n/a
+P2,P2,2,3,,2,12,0,10,7,7,1,0,n/a
+P3,P3,4,1,,4,5,0,1,0,0,0,0,n/a
+P4,P4,5,6,,5,16,0,11,5,5,1,0,n/a

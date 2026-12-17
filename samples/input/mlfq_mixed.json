@@ -1,0 +1,38 @@
+{
+  "name": "Mixed interactive and CPU-bound processes",
+  "description": "Short processes arriving while a long one runs finish quickly in the top queue, while the long process is demoted as it consumes its quanta.",
+  "algorithms": [
+    "MLFQ"
+  ],
+  "processes": [
+    {
+      "name": "P1",
+      "arrival": 0,
+      "burst": 8
+    },
+    {
+      "name": "P2",
+      "arrival": 2,
+      "burst": 3
+    },
+    {
+      "name": "P3",
+      "arrival": 4,
+      "burst": 1
+    },
+    {
+      "name": "P4",
+      "arrival": 5,
+      "burst": 6
+    }
+  ],
+  "mlfq": {
+    "quanta": [
+      2,
+      4,
+      8
+    ],
+    "aging_threshold": 10,
+    "promotion_levels": 1
+  }
+}

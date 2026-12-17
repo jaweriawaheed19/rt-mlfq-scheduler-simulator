@@ -1,0 +1,20 @@
+{
+  "name": "Deadline pressure: EDF succeeds where RMS misses",
+  "description": "Utilization is 0.97, above the RMS bound, so the test is inconclusive. Simulating shows RMS finishing T2's first job at t=8, one tick after its deadline at t=7, while EDF meets every deadline. This is the classic case where dynamic priorities beat fixed priorities.",
+  "algorithms": [
+    "EDF",
+    "RMS"
+  ],
+  "tasks": [
+    {
+      "name": "T1",
+      "execution": 2,
+      "period": 5
+    },
+    {
+      "name": "T2",
+      "execution": 4,
+      "period": 7
+    }
+  ]
+}

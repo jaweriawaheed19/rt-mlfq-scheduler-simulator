@@ -1,0 +1,17 @@
+metric,value
+algorithm,EDF
+end_time,35
+total_jobs,12
+completed_jobs,12
+avg_turnaround,3.83
+avg_waiting,1
+avg_response,0.83
+max_waiting,2
+longest_wait,2
+cpu_utilization,97.14
+busy_time,34
+idle_time,1
+context_switches,12
+deadline_misses,0
+promotions,
+demotions,

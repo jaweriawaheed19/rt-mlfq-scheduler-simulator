@@ -1,0 +1,33 @@
+time,event,job,message
+0,release,T1#1,"T1#1 arrives at t=0 (needs 3 tick(s), absolute deadline t=4)."
+0,release,T2#1,"T2#1 arrives at t=0 (needs 3 tick(s), absolute deadline t=5)."
+0,dispatch,T1#1,RMS selects T1#1: task T1 has the shortest period (T=4) and therefore the highest fixed priority among 2 ready job(s). It outranks T2 (T=5).
+3,complete,T1#1,T1#1 completes at t=3.
+3,dispatch,T2#1,RMS selects T2#1: task T2 has the shortest period (T=5) and therefore the highest fixed priority among 1 ready job(s).
+4,release,T1#2,"T1#2 arrives at t=4 (needs 3 tick(s), absolute deadline t=8)."
+4,preempt,T2#1,T2#1 is preempted by T1#2 at t=4.
+4,dispatch,T1#2,RMS selects T1#2: task T1 has the shortest period (T=4) and therefore the highest fixed priority among 2 ready job(s). It outranks T2 (T=5).
+5,release,T2#2,"T2#2 arrives at t=5 (needs 3 tick(s), absolute deadline t=10)."
+6,deadline_miss,T2#1,"T2#1 is still unfinished at t=6, past its deadline t=5."
+7,complete,T1#2,T1#2 completes at t=7.
+7,dispatch,T2#1,RMS selects T2#1: task T2 has the shortest period (T=5) and therefore the highest fixed priority among 2 ready job(s).
+8,release,T1#3,"T1#3 arrives at t=8 (needs 3 tick(s), absolute deadline t=12)."
+8,preempt,T2#1,T2#1 is preempted by T1#3 at t=8.
+8,dispatch,T1#3,RMS selects T1#3: task T1 has the shortest period (T=4) and therefore the highest fixed priority among 3 ready job(s). It outranks T2 (T=5).
+10,release,T2#3,"T2#3 arrives at t=10 (needs 3 tick(s), absolute deadline t=15)."
+11,complete,T1#3,T1#3 completes at t=11.
+11,deadline_miss,T2#2,"T2#2 is still unfinished at t=11, past its deadline t=10."
+11,dispatch,T2#1,RMS selects T2#1: task T2 has the shortest period (T=5) and therefore the highest fixed priority among 3 ready job(s).
+12,complete,T2#1,T2#1 completes at t=12.
+12,release,T1#4,"T1#4 arrives at t=12 (needs 3 tick(s), absolute deadline t=16)."
+12,dispatch,T1#4,RMS selects T1#4: task T1 has the shortest period (T=4) and therefore the highest fixed priority among 3 ready job(s). It outranks T2 (T=5).
+15,complete,T1#4,T1#4 completes at t=15.
+15,release,T2#4,"T2#4 arrives at t=15 (needs 3 tick(s), absolute deadline t=20)."
+15,dispatch,T2#2,RMS selects T2#2: task T2 has the shortest period (T=5) and therefore the highest fixed priority among 3 ready job(s).
+16,deadline_miss,T2#3,"T2#3 is still unfinished at t=16, past its deadline t=15."
+16,release,T1#5,"T1#5 arrives at t=16 (needs 3 tick(s), absolute deadline t=20)."
+16,preempt,T2#2,T2#2 is preempted by T1#5 at t=16.
+16,dispatch,T1#5,RMS selects T1#5: task T1 has the shortest period (T=4) and therefore the highest fixed priority among 4 ready job(s). It outranks T2 (T=5).
+19,complete,T1#5,T1#5 completes at t=19.
+19,dispatch,T2#2,RMS selects T2#2: task T2 has the shortest period (T=5) and therefore the highest fixed priority among 3 ready job(s).
+20,deadline_miss,T2#4,"T2#4 was still unfinished when the simulation ended at t=20, and its deadline t=20 had passed."

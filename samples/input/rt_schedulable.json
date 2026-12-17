@@ -1,0 +1,25 @@
+{
+  "name": "Schedulable periodic set (RMS bound passes)",
+  "description": "Utilization is 0.65, below the RMS bound of 0.7798 for three tasks, so the set is guaranteed schedulable under RMS. Both EDF and RMS meet every deadline.",
+  "algorithms": [
+    "EDF",
+    "RMS"
+  ],
+  "tasks": [
+    {
+      "name": "T1",
+      "execution": 1,
+      "period": 4
+    },
+    {
+      "name": "T2",
+      "execution": 1,
+      "period": 5
+    },
+    {
+      "name": "T3",
+      "execution": 2,
+      "period": 10
+    }
+  ]
+}

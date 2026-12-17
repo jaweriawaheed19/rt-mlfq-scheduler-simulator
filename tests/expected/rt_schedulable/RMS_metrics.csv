@@ -1,0 +1,17 @@
+metric,value
+algorithm,RMS
+end_time,20
+total_jobs,11
+completed_jobs,11
+avg_turnaround,1.64
+avg_waiting,0.45
+avg_response,0.36
+max_waiting,2
+longest_wait,2
+cpu_utilization,65.0
+busy_time,13
+idle_time,7
+context_switches,11
+deadline_misses,0
+promotions,
+demotions,
