@@ -206,36 +206,36 @@ Aging helps prevent starvation. When a waiting process reaches the configured ag
 ```text
 rt-mlfq-scheduler-simulator/
 ├── README.md
-├── Makefile                 # setup, run, test, samples, clean
+├── Makefile             
 ├── requirements.txt
-├── app.py                   # application entry point and navigation
+├── app.py                  
 │
-├── scheduler_lab/           # scheduling engine (no UI code)
-│   ├── models.py            # Task, Process, Job, Metrics, SimulationResult
-│   ├── validation.py        # input validation
-│   ├── workloads.py         # job generation and horizons
-│   ├── simulator.py         # tick-based simulation engine
-│   ├── runner.py            # public run/create functions
-│   ├── metrics.py           # performance metrics
-│   ├── schedulability.py    # RMS utilization analysis
-│   ├── comparison.py        # algorithm comparison
-│   ├── samples.py           # built-in scenarios
-│   ├── export.py            # CSV export
-│   └── policies/            # edf.py, rms.py, mlfq.py, base.py
+├── scheduler_lab/           
+│   ├── models.py          
+│   ├── validation.py      
+│   ├── workloads.py     
+│   ├── simulator.py        
+│   ├── runner.py            
+│   ├── metrics.py          
+│   ├── schedulability.py   
+│   ├── comparison.py      
+│   ├── samples.py       
+│   ├── export.py          
+│   └── policies/         
 │
-├── ui/                      # Streamlit components, forms, charts, theme
-├── views/                   # application screens (home, realtime, mlfq, ...)
-├── scripts/                 # run_workload.py: command-line helper
+├── ui/                   
+├── views/             
+├── scripts/                
 │
-├── tests/                   # automated tests (116)
-│   ├── test_*.py            # unittest test modules
-│   └── expected/            # expected CSV output for the sample workloads
+├── tests/                
+│   ├── test_*.py            
+│   └── expected/           
 │
 ├── samples/
-│   ├── input/               # example workloads (JSON)
-│   └── output/              # results generated from the inputs (CSV)
+│   ├── input/             
+│   └── output/            
 │
-└── docs/                    # architecture, user manual and test documentation
+└── docs/                   
 ```
 
 | Component | Responsibility |
